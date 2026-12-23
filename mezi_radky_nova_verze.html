@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171326">
+<title>MEZI ŘÁDKY — prostor pro poezii</title>
+<style>
+:root{--ink:#f8f6ff;--muted:rgba(248,246,255,.68);--line:rgba(255,255,255,.13);--glass:rgba(255,255,255,.075);--bg:#171326}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:400;min-height:100vh}
+button,input{font:inherit}
+button{color:inherit}
+.site-shell{min-height:100vh;overflow:hidden;position:relative;background:radial-gradient(ellipse at 12% 10%,rgba(119,74,201,.24),transparent 38%),radial-gradient(ellipse at 88% 55%,rgba(194,70,139,.16),transparent 38%),#171326}
+header{height:82px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(22px,6vw,88px);position:relative;z-index:2}
+.brand{font-size:13px;letter-spacing:.24em;font-weight:650;text-decoration:none;color:#fff}
+.nav{display:flex;gap:26px;align-items:center}
+.nav a{font-size:13px;color:var(--muted);text-decoration:none;transition:color .2s}
+.nav a:hover{color:#fff}
+.hero{padding:clamp(62px,10vw,128px) clamp(22px,8vw,120px) 76px;max-width:1320px;margin:auto;position:relative}
+.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#c5b4ee;margin:0 0 24px}
+h1{font-size:clamp(52px,9vw,112px);line-height:.96;letter-spacing:-.075em;font-weight:520;margin:0;max-width:900px}
+.hero-copy{font-size:clamp(15px,1.7vw,18px);line-height:1.8;color:var(--muted);max-width:470px;margin:28px 0 0}
+.hero-glow{position:absolute;width:420px;height:420px;border-radius:50%;filter:blur(100px);opacity:.28;pointer-events:none;right:4%;top:5%;background:#874de0}
+.library{max-width:1320px;margin:auto;padding:20px clamp(22px,8vw,120px) 110px;position:relative}
+.section-top{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:28px}
+h2{font-size:clamp(25px,3vw,36px);font-weight:480;letter-spacing:-.045em;margin:0}
+.section-note{font-size:13px;color:var(--muted);margin:9px 0 0}
+.search{width:min(310px,100%);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:12px 17px;color:#fff;outline:none}
+.search:focus{border-color:rgba(255,255,255,.4)}
+.search::placeholder{color:rgba(255,255,255,.46)}
+.filters{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 28px}
+.filter{border:1px solid var(--line);background:transparent;color:var(--muted);padding:9px 15px;border-radius:999px;font-size:12px;cursor:pointer;transition:.2s}
+.filter.active,.filter:hover{background:rgba(255,255,255,.13);color:#fff;border-color:rgba(255,255,255,.3)}
+.poem-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.poem-card{min-height:205px;text-align:left;border:1px solid rgba(255,255,255,.11);border-radius:18px;padding:24px;background:linear-gradient(145deg,rgba(255,255,255,.085),rgba(255,255,255,.025));cursor:pointer;position:relative;overflow:hidden;transition:transform .25s,border-color .25s,background .25s}
+.poem-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.28);background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.04))}
+.card-orb{position:absolute;width:145px;height:145px;right:-60px;top:-62px;border-radius:50%;filter:blur(35px);opacity:.55;pointer-events:none}
+.card-category{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);position:relative}
+.card-title{font-size:23px;line-height:1.2;font-weight:480;letter-spacing:-.04em;margin:25px 0 8px;position:relative}
+.card-author{font-size:13px;color:var(--muted);position:relative}
+.card-collection{font-size:11px;color:rgba(255,255,255,.48);margin-top:7px;position:relative}
+.card-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:24px;color:rgba(255,255,255,.55);font-size:11px;position:relative}
+.heart{border:0;background:none;color:rgba(255,255,255,.65);font-size:19px;cursor:pointer;padding:0 3px}
+.heart.saved{color:#ff9acb}
+.empty{grid-column:1/-1;color:var(--muted);padding:40px 0}
+footer{padding:26px clamp(22px,6vw,88px);border-top:1px solid rgba(255,255,255,.08);font-size:11px;letter-spacing:.1em;color:rgba(255,255,255,.4);display:flex;justify-content:space-between}
+
+/* Full-screen poem reader */
+.reader{position:fixed;inset:0;z-index:10;display:none;overflow-y:auto;isolation:isolate;background:#30205d}
+.reader.open{display:flex;flex-direction:column;animation:fadeIn .45s ease both}
+.reader::before,.reader::after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(100px);opacity:.38}
+.reader::before{width:48vw;height:48vw;left:-12vw;top:-15vw;background:var(--glow-a,#9864ff)}
+.reader::after{width:48vw;height:48vw;right:-12vw;bottom:-20vw;background:var(--glow-b,#ed70b2)}
+.reader-bg{position:fixed;inset:0;z-index:-2;background:var(--reader-gradient,linear-gradient(135deg,#30205d,#6545a0 55%,#b34c91));transition:background .5s ease}
+.reader-top{width:100%;display:flex;justify-content:space-between;align-items:center;padding:30px clamp(22px,5vw,70px);flex-shrink:0}
+.reader-brand{font-size:11px;letter-spacing:.22em;color:rgba(255,255,255,.65)}
+.reader-close{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.07);border-radius:999px;padding:10px 16px;font-size:12px;color:#fff;cursor:pointer;transition:background .2s}
+.reader-close:hover{background:rgba(255,255,255,.16)}
+.reader-main{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:35px 24px 55px;min-height:0}
+.poem-content{width:min(100%,760px);margin:auto}
+.poem-title{font-size:clamp(29px,4vw,43px);line-height:1.15;letter-spacing:-.05em;font-weight:480;margin:0 0 13px}
+.poem-author{font-size:14px;color:rgba(255,255,255,.82);letter-spacing:.015em}
+.poem-collection{font-size:12px;color:rgba(255,255,255,.61);margin-top:7px;font-style:italic}
+.poem-text{font-size:clamp(15px,1.45vw,18px);line-height:1.9;letter-spacing:.005em;font-weight:350;white-space:pre-line;margin:34px auto 0;color:rgba(255,255,255,.96);max-width:620px}
+.reader-bottom{display:flex;justify-content:space-between;align-items:center;padding:24px clamp(22px,5vw,70px) 30px;flex-shrink:0}
+.reader-nav{border:0;background:transparent;color:rgba(255,255,255,.8);font-size:12px;cursor:pointer;padding:10px 0}
+.reader-nav:hover{color:#fff}
+.reader-nav:disabled{opacity:.25;cursor:default}
+.reader-count{font-size:11px;color:rgba(255,255,255,.55);letter-spacing:.1em}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@media(max-width:850px){.poem-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){header{height:68px}.nav{gap:15px}.nav a{font-size:12px}.hero{padding-top:76px;padding-bottom:58px}.section-top{align-items:flex-start;flex-direction:column}.search{width:100%}.poem-grid{grid-template-columns:1fr}.poem-card{min-height:178px}.reader-top{padding-top:20px}.reader-main{padding:25px 22px 35px}.poem-title{font-size:30px}.poem-text{font-size:15px;line-height:1.85;margin-top:28px}.reader-bottom{padding-bottom:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="site-shell">
+<header>
+  <a class="brand" href="#" aria-label="MEZI ŘÁDKY – úvod">MEZI ŘÁDKY</a>
+  <nav class="nav"><a href="#knihovna">Knihovna</a><a href="#o-projektu">O projektu</a></nav>
+</header>
+<main>
+<section class="hero">
+  <div class="hero-glow"></div>
+  <p class="eyebrow">Prostor pro slova a jejich ticho</p>
+  <h1>MEZI<br>ŘÁDKY</h1>
+  <p class="hero-copy">Místo, kde se můžeš na chvíli zastavit. Objevovat verše, vracet se k oblíbeným slovům a nacházet v nich vlastní příběhy.</p>
+</section>
+<section class="library" id="knihovna">
+  <div class="section-top">
+    <div><h2>Básnická knihovna</h2><p class="section-note">Vyber si báseň podle nálady nebo nech slova, ať si tě najdou sama.</p></div>
+    <input id="search" class="search" type="search" placeholder="Hledat báseň nebo autora…" aria-label="Hledat báseň nebo autora">
+  </div>
+  <div class="filters" id="filters">
+    <button class="filter active" data-mood="Vše">Vše</button>
+    <button class="filter" data-mood="Láska">Láska</button>
+    <button class="filter" data-mood="Nostalgie">Nostalgie</button>
+    <button class="filter" data-mood="Naděje">Naděje</button>
+    <button class="filter" data-mood="Samota">Samota</button>
+  </div>
+  <div class="poem-grid" id="poemGrid"></div>
+</section>
+<section class="library" id="o-projektu" style="padding-top:0;padding-bottom:80px">
+  <p class="eyebrow">O projektu</p>
+  <h2>Každé slovo má<br>svůj prostor.</h2>
+  <p class="hero-copy" style="margin-top:18px">MEZI ŘÁDKY je malé místo pro poezii, nálady a myšlenky, ke kterým se chceme vracet.</p>
+</section>
+</main>
+<footer><span>MEZI ŘÁDKY</span><span>Prostor pro poezii</span></footer>
+</div>
+
+<section class="reader" id="reader" role="dialog" aria-modal="true" aria-label="Čtení básně">
+  <div class="reader-bg"></div>
+  <div class="reader-top">
+    <span class="reader-brand">MEZI ŘÁDKY</span>
+    <button class="reader-close" id="closeReader" aria-label="Zavřít báseň">Zavřít&nbsp; ×</button>
+  </div>
+  <div class="reader-main">
+    <article class="poem-content">
+      <h2 class="poem-title" id="readerTitle"></h2>
+      <div class="poem-author" id="readerAuthor"></div>
+      <div class="poem-collection" id="readerCollection"></div>
+      <div class="poem-text" id="readerText"></div>
+    </article>
+  </div>
+  <div class="reader-bottom">
+    <button class="reader-nav" id="prevPoem">← Předchozí</button>
+    <span class="reader-count" id="readerCount"></span>
+    <button class="reader-nav" id="nextPoem">Další →</button>
+  </div>
+</section>
+<script>
+const poems = [
+ {id:1,title:"Mezi tichem",author:"Ukázkový autor",collection:"Ukázková sbírka",mood:"Samota",theme:"violet",text:"Někdy je ticho hlasitější,\n než všechna slova světa.\n\nA někdy právě v něm\nnajdeme sami sebe."},
+ {id:2,title:"Místa, kam se vracíme",author:"Ukázkový autor",collection:"Cesty v nás",mood:"Nostalgie",theme:"blue",text:"Jsou místa, která nezmizí,\ni když už dávno nejsme tam.\n\nZůstávají někde pod kůží,\nve světle, které dobře znám."},
+ {id:3,title:"A přece",author:"Ukázkový autor",collection:"Světlo mezi dny",mood:"Naděje",theme:"green",text:"I po nejdelší noci\nse okno naplní dnem.\n\nA člověk znovu uvěří,\nže může začít jen tak —\njen s nádechem."},
+ {id:4,title:"Blízko",author:"Ukázkový autor",collection:"Malé vzdálenosti",mood:"Láska",theme:"rose",text:"Někdy stačí blízkost,\nco nemusí nic slíbit.\n\nJen zůstat chvíli vedle,\na nechat svět se ztišit."},
+ {id:5,title:"Podzimní světlo",author:"Ukázkový autor",collection:"Barvy času",mood:"Nostalgie",theme:"amber",text:"Na parapetu zůstává\nkousek pozdního léta.\n\nČas tiše obrací stránky\na nikdo se neptá."}
+];
+const themes={
+ violet:{gradient:"linear-gradient(135deg,#30205d 0%,#6545a0 55%,#b34c91 100%)",a:"#9864ff",b:"#ed70b2"},
+ blue:{gradient:"linear-gradient(135deg,#102d58 0%,#315fa2 55%,#397f9a 100%)",a:"#548dff",b:"#54c7d7"},
+ amber:{gradient:"linear-gradient(135deg,#59331e 0%,#a65c36 55%,#d19a4d 100%)",a:"#ff9a55",b:"#ffd36e"},
+ green:{gradient:"linear-gradient(135deg,#153f3a 0%,#28766b 55%,#7b9b66 100%)",a:"#42b89c",b:"#b4c77c"},
+ rose:{gradient:"linear-gradient(135deg,#54213f 0%,#a34475 55%,#d27a83 100%)",a:"#f17ab0",b:"#ffad8b"}
+};
+let activeMood="Vše",currentIndex=0;
+const grid=document.getElementById("poemGrid"),reader=document.getElementById("reader");
+function getFavorites(){try{return JSON.parse(localStorage.getItem("mr-favorites")||"[]")}catch(e){return []}}
+function setFavorites(v){localStorage.setItem("mr-favorites",JSON.stringify(v))}
+function render(){
+ const q=document.getElementById("search").value.trim().toLocaleLowerCase("cs"),fav=getFavorites();
+ const list=poems.map((p,i)=>({...p,index:i})).filter(p=>(activeMood==="Vše"||p.mood===activeMood)&&(!q||[p.title,p.author,p.collection,p.mood].join(" ").toLocaleLowerCase("cs").includes(q)));
+ grid.innerHTML="";
+ if(!list.length){grid.innerHTML='<div class="empty">Nic jsme nenašli. Zkus jiné slovo nebo náladu.</div>';return}
+ list.forEach(p=>{
+  const card=document.createElement("article");card.className="poem-card";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Otevřít báseň "+p.title);
+  card.innerHTML=`<span class="card-orb" style="background:${themes[p.theme].a}"></span><div class="card-category">${p.mood}</div><div class="card-title">${escapeHtml(p.title)}</div><div class="card-author">${escapeHtml(p.author)}</div>${p.collection?`<div class="card-collection">ze sbírky ${escapeHtml(p.collection)}</div>`:""}<div class="card-bottom"><span>Otevřít báseň ↗</span><button class="heart ${fav.includes(p.id)?"saved":""}" aria-label="Přidat do oblíbených" aria-pressed="${fav.includes(p.id)}">${fav.includes(p.id)?"♥":"♡"}</button></div>`;
+  card.addEventListener("click",e=>{if(e.target.closest(".heart")){e.stopPropagation();toggleFavorite(p.id);return}openReader(p.index)});
+  card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openReader(p.index)}});
+  grid.appendChild(card);
+ });
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toggleFavorite(id){let f=getFavorites();f=f.includes(id)?f.filter(x=>x!==id):[...f,id];setFavorites(f);render()}
+function openReader(index){currentIndex=index;showPoem();reader.classList.add("open");document.body.style.overflow="hidden";document.getElementById("closeReader").focus()}
+function showPoem(){
+ const p=poems[currentIndex],t=themes[p.theme]||themes.violet;
+ document.getElementById("readerTitle").textContent=p.title;
+ document.getElementById("readerAuthor").textContent=p.author;
+ const c=document.getElementById("readerCollection");c.textContent=p.collection?"ze sbírky "+p.collection:"";c.style.display=p.collection?"block":"none";
+ document.getElementById("readerText").textContent=p.text;
+ document.getElementById("readerCount").textContent=(currentIndex+1)+" / "+poems.length;
+ document.querySelector(".reader-bg").style.background=t.gradient;
+ reader.style.setProperty("--glow-a",t.a);reader.style.setProperty("--glow-b",t.b);
+ document.getElementById("prevPoem").disabled=currentIndex===0;
+ document.getElementById("nextPoem").disabled=currentIndex===poems.length-1;
+}
+function closeReader(){reader.classList.remove("open");document.body.style.overflow=""}
+document.getElementById("closeReader").addEventListener("click",closeReader);
+document.getElementById("prevPoem").addEventListener("click",()=>{if(currentIndex>0){currentIndex--;showPoem()}});
+document.getElementById("nextPoem").addEventListener("click",()=>{if(currentIndex<poems.length-1){currentIndex++;showPoem()}});
+reader.addEventListener("click",e=>{if(e.target===reader)closeReader()});
+document.addEventListener("keydown",e=>{if(!reader.classList.contains("open"))return;if(e.key==="Escape")closeReader();if(e.key==="ArrowLeft"&&currentIndex>0){currentIndex--;showPoem()}if(e.key==="ArrowRight"&&currentIndex<poems.length-1){currentIndex++;showPoem()}});
+document.getElementById("search").addEventListener("input",render);
+document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("[data-mood]");if(!b)return;activeMood=b.dataset.mood;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render()});
+render();
+</script>
+</body>
+</html>
