@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f1ff">
+<title>SLOVOSAD — knihovna poezie</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--ink:#242038;--muted:#77718a;--line:rgba(62,45,95,.13);--glass:rgba(255,255,255,.72);--accent:#7654d8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 12% 8%,rgba(244,190,255,.68),transparent 36%),radial-gradient(ellipse at 88% 18%,rgba(165,204,255,.72),transparent 34%),radial-gradient(ellipse at 55% 90%,rgba(255,218,229,.62),transparent 40%),#f8f6ff;min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer}.wrap{width:min(1100px,calc(100% - 40px));margin:auto}.top{display:flex;align-items:center;justify-content:space-between;padding:27px 0}.brand{font-size:21px;font-weight:850;letter-spacing:.18em;text-decoration:none;color:var(--ink)}.top-actions{display:flex;gap:10px;align-items:center}.btn{border:1px solid var(--line);border-radius:999px;padding:10px 17px;background:rgba(255,255,255,.72);color:var(--ink);font-weight:650;transition:.2s}.btn:hover{transform:translateY(-1px);box-shadow:0 8px 25px #5a3d8b18}.btn.primary{background:#30254b;color:white;border-color:#30254b}.btn.ghost{background:transparent}.hero{padding:70px 0 52px;max-width:760px}.eyebrow{text-transform:uppercase;letter-spacing:.2em;font-size:11px;font-weight:800;color:#7867a0}.hero h1{font-size:clamp(48px,8vw,90px);line-height:.98;letter-spacing:-.075em;margin:15px 0 22px;font-weight:780}.hero p{font-size:18px;line-height:1.7;color:#625b75;max-width:570px;margin:0}.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:20px 0 25px}.search{flex:1;min-width:220px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.78);padding:13px 18px;outline:none;color:var(--ink)}.search:focus,input:focus,textarea:focus,select:focus{border-color:#9c80e6;box-shadow:0 0 0 3px #a98be522;outline:none}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}.chip{border:1px solid var(--line);background:#ffffff80;border-radius:999px;padding:8px 13px;color:#625b75;font-size:13px}.chip.active{background:#30254b;color:white;border-color:#30254b}.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:34px 0 17px}.section-head h2{font-size:24px;letter-spacing:-.04em;margin:0}.section-head p{margin:0;color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;padding-bottom:70px}.poem-card{position:relative;overflow:hidden;text-align:left;min-height:225px;padding:23px;border:1px solid #ffffffa8;border-radius:23px;background:var(--wash,linear-gradient(135deg,#e9dcff,#dceaff));display:flex;flex-direction:column;justify-content:space-between;color:#28223a;box-shadow:0 12px 35px #49326a0c;transition:.25s}.poem-card:hover{transform:translateY(-4px);box-shadow:0 18px 38px #49326a18}.poem-card:before{content:"";position:absolute;width:190px;height:190px;border-radius:50%;background:#ffffff55;filter:blur(35px);right:-65px;top:-75px}.card-meta,.card-title,.card-author{position:relative}.card-meta{font-size:10px;text-transform:uppercase;letter-spacing:.16em;opacity:.7}.card-title{font-size:24px;line-height:1.12;letter-spacing:-.045em;margin:24px 0 10px}.card-author{font-size:13px;opacity:.72}.empty{grid-column:1/-1;padding:35px;border:1px dashed var(--line);border-radius:20px;color:var(--muted);text-align:center}.footer{border-top:1px solid var(--line);padding:22px 0 35px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:15px}
+.reader{position:fixed;inset:0;z-index:10;display:none;overflow:auto;background:var(--reader-bg,linear-gradient(135deg,#e8d9ff,#d9e8ff));color:#28223a}.reader.open{display:flex}.reader:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 15% 15%,#ffffff88,transparent 35%),radial-gradient(ellipse at 85% 80%,#ffffff66,transparent 40%);pointer-events:none}.reader-inner{position:relative;width:min(760px,calc(100% - 38px));margin:auto;padding:100px 0 90px}.reader-top{position:fixed;z-index:2;top:24px;left:25px;right:25px;display:flex;justify-content:space-between}.icon-btn{width:44px;height:44px;border:1px solid #ffffffa8;border-radius:50%;background:#ffffff78;color:#29223a;font-size:20px}.reader-info{text-align:center;margin-bottom:42px}.reader-info .collection{font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.62}.reader-info h2{font-size:clamp(34px,6vw,58px);letter-spacing:-.06em;line-height:1.05;margin:17px 0 12px}.reader-info .author{font-size:15px;opacity:.7}.poem-text{font-size:clamp(17px,2.2vw,21px);line-height:1.9;white-space:pre-wrap;text-align:center;font-weight:430;max-width:620px;margin:auto}.reader-nav{display:flex;justify-content:space-between;gap:12px;margin-top:55px}.reader-nav .btn{background:#ffffff65;border-color:#ffffffa8}
+.modal{position:fixed;inset:0;background:#20183370;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;overflow:auto}.modal.open{display:flex}.panel{width:min(560px,100%);background:#fff;border-radius:24px;padding:27px;box-shadow:0 25px 80px #1e143d38;max-height:92vh;overflow:auto}.panel h2{margin:0 0 8px;font-size:25px;letter-spacing:-.04em}.sub{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 22px}.field{display:block;margin:14px 0}.field span{display:block;font-size:12px;font-weight:700;color:#5d566e;margin-bottom:7px}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:#fcfbff;color:var(--ink)}.field textarea{min-height:180px;resize:vertical;line-height:1.6}.row-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.check{display:flex;gap:9px;align-items:center;margin:15px 0;color:#5d566e;font-size:13px}.panel-actions{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:20px}.admin-list{display:grid;gap:9px;margin-top:18px}.admin-item{border:1px solid var(--line);border-radius:13px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:12px}.admin-item small{display:block;color:var(--muted);margin-top:3px}.admin-buttons{display:flex;gap:6px}.small{padding:7px 10px;font-size:12px}.notice{font-size:13px;color:#6b5b88;margin:12px 0;min-height:18px}.hidden{display:none!important}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:48px 0 35px}.top{padding:20px 0}.footer{flex-direction:column}}@media(max-width:520px){.wrap{width:min(100% - 28px,1100px)}.grid{grid-template-columns:1fr}.poem-card{min-height:190px}.hero h1{font-size:56px}.row-fields{grid-template-columns:1fr}.top-actions .btn{padding:9px 12px;font-size:12px}.brand{font-size:17px}.reader-inner{padding:90px 0 55px}.reader-nav .btn{padding:9px 12px;font-size:12px}}
+</style>
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="#" aria-label="Slovosad – úvod">SLOVOSAD</a>
+  <div class="top-actions">
+    <button class="btn ghost" id="adminOpen">Administrace</button>
+    <button class="btn primary" id="randomBtn">Náhodná báseň</button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">Místo pro slova, která zůstávají</div>
+    <h1>Najdi slova<br>pro svou chvíli.</h1>
+    <p>Knihovna poezie pro různé nálady, okamžiky a malé vnitřní světy. Vyber si báseň a na chvíli se v ní zastav.</p>
+  </section>
+  <section>
+    <div class="section-head"><div><h2>Knihovna básní</h2><p id="countLabel">Načítám básně…</p></div></div>
+    <div class="toolbar"><input id="search" class="search" type="search" placeholder="Hledat báseň nebo autora…"></div>
+    <div class="filters" id="filters">
+      <button class="chip active" data-mood="all">Všechny</button>
+      <button class="chip" data-mood="láska">Láska</button><button class="chip" data-mood="smutek">Smutek</button>
+      <button class="chip" data-mood="radost">Radost</button><button class="chip" data-mood="naděje">Naděje</button>
+      <button class="chip" data-mood="samota">Samota</button><button class="chip" data-mood="klid">Klid</button>
+    </div>
+    <div class="grid" id="poemGrid"><div class="empty">Připojuji knihovnu…</div></div>
+  </section>
+</main>
+<footer class="wrap footer"><span>SLOVOSAD · Knihovna poezie</span><span>Prostor pro slova a jejich nálady.</span></footer>
+
+<section class="reader" id="reader" aria-modal="true" role="dialog">
+  <div class="reader-top"><button class="icon-btn" id="readerClose" aria-label="Zavřít">×</button><button class="icon-btn" id="readerFav" aria-label="Oblíbit">♡</button></div>
+  <div class="reader-inner">
+    <div class="reader-info"><div class="collection" id="readerCollection"></div><h2 id="readerTitle"></h2><div class="author" id="readerAuthor"></div></div>
+    <div class="poem-text" id="readerText"></div>
+    <div class="reader-nav"><button class="btn" id="prevPoem">← Předchozí</button><button class="btn" id="nextPoem">Další →</button></div>
+  </div>
+</section>
+
+<div class="modal" id="authModal"><div class="panel">
+  <h2>Přihlášení správkyně</h2><p class="sub">Přihlas se svým účtem, který jsi vytvořila v Supabase.</p>
+  <form id="loginForm"><label class="field"><span>E-mail</span><input id="loginEmail" type="email" autocomplete="username" required></label><label class="field"><span>Heslo</span><input id="loginPassword" type="password" autocomplete="current-password" required></label><div class="notice" id="loginNotice"></div><div class="panel-actions"><button type="button" class="btn" data-close="authModal">Zavřít</button><button class="btn primary" type="submit">Přihlásit se</button></div></form>
+</div></div>
+
+<div class="modal" id="adminModal"><div class="panel">
+  <h2>Administrace SLOVOSADU</h2><p class="sub" id="adminSub">Správa tvé knihovny poezie.</p>
+  <div class="panel-actions" style="margin-top:0"><button class="btn primary" id="newPoem">+ Přidat báseň</button><button class="btn" id="logoutBtn">Odhlásit se</button></div>
+  <div class="notice" id="adminNotice"></div><div class="admin-list" id="adminList"></div>
+  <div class="panel-actions"><button class="btn" data-close="adminModal">Zavřít</button></div>
+</div></div>
+
+<div class="modal" id="editModal"><div class="panel">
+  <h2 id="editHeading">Nová báseň</h2><p class="sub">Vyplň text a rozhodni, jestli ho chceš hned zveřejnit.</p>
+  <form id="poemForm">
+    <input type="hidden" id="poemId">
+    <label class="field"><span>Název básně</span><input id="poemTitle" maxlength="160" required></label>
+    <label class="field"><span>Autor</span><input id="poemAuthor" maxlength="160" required></label>
+    <label class="field"><span>Sbírka (nepovinné)</span><input id="poemCollection" maxlength="160"></label>
+    <label class="field"><span>Text básně</span><textarea id="poemContent" required></textarea></label>
+    <div class="row-fields"><label class="field"><span>Nálada</span><select id="poemMood"><option value="">Bez kategorie</option><option>láska</option><option>smutek</option><option>radost</option><option>naděje</option><option>samota</option><option>klid</option></select></label><label class="field"><span>Barevná atmosféra</span><select id="poemColor"><option value="violet">Fialová</option><option value="blue">Modrá</option><option value="rose">Růžová</option><option value="amber">Zlatá</option><option value="green">Zelená</option></select></label></div>
+    <label class="check"><input type="checkbox" id="poemPublished"> Publikovat na veřejném webu</label>
+    <div class="notice" id="saveNotice"></div>
+    <div class="panel-actions"><button type="button" class="btn" data-close="editModal">Zrušit</button><button class="btn primary" type="submit">Uložit báseň</button></div>
+  </form>
+</div></div>
+
+<script>
+(() => {
+  const SUPABASE_URL = "https://upmkpmnnsmuexscmbxxn.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_bRAfCzwHWE80cXnuFvvaMA_RIBqp2dq";
+  const OWNER_ID = "8d9c581a-d30d-4027-a701-6ab02e06770e";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const $ = id => document.getElementById(id);
+  const themes = {
+    violet:"linear-gradient(135deg,#eadcff 0%,#d9d5ff 48%,#d9e9ff 100%)",
+    blue:"linear-gradient(135deg,#d9edff 0%,#c9ddfa 52%,#d9e9f2 100%)",
+    rose:"linear-gradient(135deg,#ffe0eb 0%,#f6d8ef 52%,#e7dcff 100%)",
+    amber:"linear-gradient(135deg,#fff0cf 0%,#f8dfc7 52%,#f7dce8 100%)",
+    green:"linear-gradient(135deg,#d9f0e5 0%,#d5e9e9 52%,#e3e3fa 100%)"
+  };
+  let poems=[], filtered=[], mood="all", currentIndex=0, editingId=null, user=null;
+  const openModal=id=>$(id).classList.add("open"), closeModal=id=>$(id).classList.remove("open");
+  function safeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function isOwner(){return !!user && user.id===OWNER_ID;}
+  function showNotice(id,msg){$(id).textContent=msg;}
+  async function loadPoems(){
+    const {data,error}=await db.from("poems").select("*").order("created_at",{ascending:false});
+    if(error){$("poemGrid").innerHTML='<div class="empty">Knihovna se nepodařila načíst. Zkontroluj připojení a pravidla databáze.</div>';$("countLabel").textContent="Chyba při načítání";console.error(error);return;}
+    poems=data||[]; render();
+  }
+  function render(){
+    const query=$("search").value.trim().toLocaleLowerCase("cs");
+    filtered=poems.filter(p=>(mood==="all"||String(p.mood||"").toLocaleLowerCase("cs")===mood)&&(!query||`${p.title} ${p.author} ${p.content}`.toLocaleLowerCase("cs").includes(query)));
+    $("countLabel").textContent=`${filtered.length} ${filtered.length===1?"báseň":filtered.length>=2&&filtered.length<=4?"básně":"básní"}`;
+    $("poemGrid").innerHTML=filtered.length?filtered.map((p,i)=>`<button class="poem-card" data-open-poem="${i}" style="--wash:${themes[p.color_theme]||themes.violet}"><span class="card-meta">${safeText(p.mood||"poezie")}</span><span><span class="card-title">${safeText(p.title)}</span><span class="card-author">${safeText(p.author)}</span></span></button>`).join(""):'<div class="empty">Zatím tu nejsou žádné básně odpovídající výběru.</div>';
+    $("poemGrid").querySelectorAll("[data-open-poem]").forEach(b=>b.addEventListener("click",()=>openReader(Number(b.dataset.openPoem))));
+  }
+  function openReader(i){if(!filtered.length)return;currentIndex=(i+filtered.length)%filtered.length;const p=filtered[currentIndex];$("readerTitle").textContent=p.title;$("readerAuthor").textContent=p.author;$("readerCollection").textContent=p.collection||p.mood||"SLOVOSAD";$("readerText").textContent=p.content;$("reader").style.setProperty("--reader-bg",themes[p.color_theme]||themes.violet);$("reader").classList.add("open");document.body.style.overflow="hidden";}
+  function closeReader(){$("reader").classList.remove("open");document.body.style.overflow="";}
+  async function refreshUser(){const {data}=await db.auth.getUser();user=data.user||null;}
+  async function openAdmin(){await refreshUser();if(!isOwner()){showNotice("loginNotice",user?"Tento účet nemá oprávnění správkyně.":"");openModal("authModal");return;}closeModal("authModal");await renderAdmin();openModal("adminModal");}
+  async function renderAdmin(){const {data,error}=await db.from("poems").select("*").order("created_at",{ascending:false});if(error){showNotice("adminNotice","Nepodařilo se načíst básně: "+error.message);return;}poems=data||[];render();$("adminList").innerHTML=poems.length?poems.map(p=>`<div class="admin-item"><div><strong>${safeText(p.title)}</strong><small>${safeText(p.author)} · ${p.published?"Publikováno":"Koncept"}</small></div><div class="admin-buttons"><button class="btn small" data-edit="${p.id}">Upravit</button><button class="btn small" data-delete="${p.id}">Smazat</button></div></div>`).join(""):'<div class="empty">Zatím nemáš žádné básně. Přidej svou první.</div>';
+    $("adminList").querySelectorAll("[data-edit]").forEach(b=>b.addEventListener("click",()=>editPoem(b.dataset.edit)));
+    $("adminList").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deletePoem(b.dataset.delete)));
+    $("adminSub").textContent=`Přihlášena jako ${user.email||"správkyně"}.`;
+  }
+  function newPoem(){editingId=null;$("poemForm").reset();$("poemId").value="";$("editHeading").textContent="Nová báseň";showNotice("saveNotice","");openModal("editModal");}
+  function editPoem(id){const p=poems.find(x=>x.id===id);if(!p)return;editingId=id;$("poemId").value=id;$("poemTitle").value=p.title;$("poemAuthor").value=p.author;$("poemCollection").value=p.collection||"";$("poemContent").value=p.content;$("poemMood").value=p.mood||"";$("poemColor").value=p.color_theme||"violet";$("poemPublished").checked=!!p.published;$("editHeading").textContent="Upravit báseň";showNotice("saveNotice","");openModal("editModal");}
+  async function deletePoem(id){const p=poems.find(x=>x.id===id);if(!p||!confirm(`Opravdu smazat báseň „${p.title}“?`))return;const {error}=await db.from("poems").delete().eq("id",id);if(error){showNotice("adminNotice","Mazání se nezdařilo: "+error.message);return;}showNotice("adminNotice","Báseň byla smazána.");await renderAdmin();}
+  $("search").addEventListener("input",render);
+  $("filters").addEventListener("click",e=>{const b=e.target.closest("[data-mood]");if(!b)return;mood=b.dataset.mood;$("filters").querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));render();});
+  $("randomBtn").addEventListener("click",()=>{if(filtered.length)openReader(Math.floor(Math.random()*filtered.length));else if(poems.length){filtered=poems;openReader(Math.floor(Math.random()*filtered.length));}});
+  $("adminOpen").addEventListener("click",openAdmin);
+  $("readerClose").addEventListener("click",closeReader);
+  $("prevPoem").addEventListener("click",()=>openReader(currentIndex-1));
+  $("nextPoem").addEventListener("click",()=>openReader(currentIndex+1));
+  $("readerFav").addEventListener("click",()=>{const p=filtered[currentIndex];if(!p)return;let fav=JSON.parse(localStorage.getItem("slovosad-favs")||"[]");const has=fav.includes(p.id);fav=has?fav.filter(x=>x!==p.id):[...fav,p.id];localStorage.setItem("slovosad-favs",JSON.stringify(fav));$("readerFav").textContent=has?"♡":"♥";});
+  $("loginForm").addEventListener("submit",async e=>{e.preventDefault();showNotice("loginNotice","Přihlašuji…");const {data,error}=await db.auth.signInWithPassword({email:$("loginEmail").value,password:$("loginPassword").value});if(error){showNotice("loginNotice","Přihlášení se nezdařilo: "+error.message);return;}user=data.user;if(!isOwner()){await db.auth.signOut();user=null;showNotice("loginNotice","Tento účet není nastaven jako správce SLOVOSADU.");return;}closeModal("authModal");await renderAdmin();openModal("adminModal");});
+  $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();user=null;closeModal("adminModal");});
+  $("newPoem").addEventListener("click",newPoem);
+  $("poemForm").addEventListener("submit",async e=>{e.preventDefault();if(!isOwner()){showNotice("saveNotice","Nejsi přihlášená jako správkyně.");return;}const payload={title:$("poemTitle").value.trim(),author:$("poemAuthor").value.trim(),collection:$("poemCollection").value.trim()||null,content:$("poemContent").value,mood:$("poemMood").value||null,color_theme:$("poemColor").value,published:$("poemPublished").checked};showNotice("saveNotice","Ukládám…");let result=editingId?await db.from("poems").update(payload).eq("id",editingId):await db.from("poems").insert(payload);if(result.error){showNotice("saveNotice","Uložení se nezdařilo: "+result.error.message);return;}closeModal("editModal");showNotice("adminNotice","Báseň byla uložena.");await renderAdmin();});
+  document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeModal(b.dataset.close)));
+  document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeModal(m.id);}));
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeReader();document.querySelectorAll(".modal.open").forEach(m=>closeModal(m.id));}});
+  db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;});
+  loadPoems();
+})();
+</script>
+</body>
+</html>
